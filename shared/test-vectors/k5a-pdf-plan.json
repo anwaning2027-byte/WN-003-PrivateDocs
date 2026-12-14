@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "layout": { "paper": "letter", "orientation": "landscape", "margin_points": 24 },
+  "pages": [{ "input_index": 1 }, { "input_index": 0 }]
+}

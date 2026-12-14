@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PrivateDocs PDF plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "pages"],
+  "properties": {
+    "version": { "const": 1 },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paper", "orientation", "margin_points"],
+      "properties": {
+        "paper": { "enum": ["a4", "letter"] },
+        "orientation": { "enum": ["portrait", "landscape"] },
+        "margin_points": { "type": "integer", "minimum": 0, "maximum": 305 }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["input_index"],
+        "properties": {
+          "input_index": { "type": "integer", "minimum": 0, "maximum": 63 },
+          "edit": {
+            "allOf": [
+              { "$ref": "single-image-plan-v2.schema.json" },
+              {
+                "properties": {
+                  "target": { "type": "null" },
+                  "encoding": {
+                    "type": "object",
+                    "properties": { "format": { "const": "png" }, "effort": { "const": "balanced" } }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$comment": "Rust additionally checks the input-index permutation, page edits and the paper-specific margin (A4 max 297, Letter max 305)."
+}

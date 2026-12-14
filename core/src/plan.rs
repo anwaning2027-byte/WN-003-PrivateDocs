@@ -237,7 +237,7 @@ impl SingleImagePlan {
         Ok(self.output_size.unwrap_or(source))
     }
 
-    pub(crate) fn validate_parameters(&self) -> Result<()> {
+    pub fn validate_parameters(&self) -> Result<()> {
         if self.version != SINGLE_IMAGE_VERSION {
             return Err(Error::UnsupportedPlanVersion);
         }
@@ -307,17 +307,17 @@ impl From<ProcessingPlan> for SingleImagePlan {
 }
 
 /// Stores plans, not images. A rejected edit leaves the previous plan intact.
-pub struct Editor<'a> {
-    session: &'a Session,
+pub struct EditHistory {
+    source_id: u64,
     history: Vec<SingleImagePlan>,
     cursor: usize,
 }
-impl<'a> Editor<'a> {
+impl EditHistory {
     const LIMIT: usize = 32;
-    pub fn new(session: &'a Session, plan: SingleImagePlan) -> Result<Self> {
+    pub fn new(session: &Session, plan: SingleImagePlan) -> Result<Self> {
         plan.validate(session.source_size())?;
         Ok(Self {
-            session,
+            source_id: session.source_id,
             history: vec![plan],
             cursor: 0,
         })
@@ -325,8 +325,9 @@ impl<'a> Editor<'a> {
     pub fn current(&self) -> &SingleImagePlan {
         &self.history[self.cursor]
     }
-    pub fn apply(&mut self, value: SingleImagePlan) -> Result<()> {
-        value.validate(self.session.source_size())?;
+    pub fn apply(&mut self, session: &Session, value: SingleImagePlan) -> Result<()> {
+        self.check_source(session)?;
+        value.validate(session.source_size())?;
         if self.current() == &value {
             return Ok(());
         }
@@ -339,20 +340,64 @@ impl<'a> Editor<'a> {
         Ok(())
     }
     pub fn undo(&mut self) -> bool {
-        if self.cursor == 0 {
+        if !self.can_undo() {
             return false;
         }
         self.cursor -= 1;
         true
     }
     pub fn redo(&mut self) -> bool {
-        if self.cursor + 1 == self.history.len() {
+        if !self.can_redo() {
             return false;
         }
         self.cursor += 1;
         true
     }
+    pub fn can_undo(&self) -> bool {
+        self.cursor > 0
+    }
+    pub fn can_redo(&self) -> bool {
+        self.cursor + 1 < self.history.len()
+    }
+    pub fn prepare(&self, session: &Session) -> Result<crate::Job> {
+        self.check_source(session)?;
+        session.prepare_single(self.current().clone())
+    }
+    fn check_source(&self, session: &Session) -> Result<()> {
+        if session.source_id == self.source_id {
+            Ok(())
+        } else {
+            Err(Error::StaleJob)
+        }
+    }
+}
+
+/// An edit history that borrows its source for ordinary Rust callers.
+pub struct Editor<'a> {
+    session: &'a Session,
+    edits: EditHistory,
+}
+
+impl<'a> Editor<'a> {
+    pub fn new(session: &'a Session, plan: SingleImagePlan) -> Result<Self> {
+        Ok(Self {
+            session,
+            edits: EditHistory::new(session, plan)?,
+        })
+    }
+    pub fn current(&self) -> &SingleImagePlan {
+        self.edits.current()
+    }
+    pub fn apply(&mut self, plan: SingleImagePlan) -> Result<()> {
+        self.edits.apply(self.session, plan)
+    }
+    pub fn undo(&mut self) -> bool {
+        self.edits.undo()
+    }
+    pub fn redo(&mut self) -> bool {
+        self.edits.redo()
+    }
     pub fn prepare(&self) -> Result<crate::Job> {
-        self.session.prepare_single(self.current().clone())
+        self.edits.prepare(self.session)
     }
 }

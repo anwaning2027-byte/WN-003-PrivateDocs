@@ -13,6 +13,7 @@ use std::{
 };
 
 pub const PDF_PLAN_VERSION: u16 = 1;
+pub const MAX_PDF_PLAN_BYTES: usize = 512 * 1024;
 use crate::output::{Limited, SRGB};
 const STRUCTURE_RESERVE: usize = 8192;
 
@@ -115,6 +116,44 @@ impl VerifiedPdf {
     }
 }
 
+impl PdfPlan {
+    pub fn from_json(bytes: &[u8]) -> Result<Self> {
+        if bytes.len() > MAX_PDF_PLAN_BYTES {
+            return Err(Error::ResourceLimit);
+        }
+        #[derive(Deserialize)]
+        struct Version {
+            version: u16,
+        }
+        let header: Version = serde_json::from_slice(bytes).map_err(|_| Error::InvalidPlan)?;
+        if header.version != PDF_PLAN_VERSION {
+            return Err(Error::UnsupportedPlanVersion);
+        }
+        serde_json::from_slice(bytes).map_err(|_| Error::InvalidPlan)
+    }
+    pub fn validate(&self, limits: JobLimits) -> Result<()> {
+        let count = self.pages.len();
+        limits.check(count)?;
+        self.layout.validate()?;
+        if self.version != PDF_PLAN_VERSION {
+            return Err(Error::UnsupportedPlanVersion);
+        }
+        let mut seen = [false; crate::MAX_JOB_ITEMS];
+        for page in &self.pages {
+            if page.input_index >= count
+                || seen[page.input_index]
+                || page.edit.encoding != Encoding::default()
+                || page.edit.target.is_some()
+            {
+                return Err(Error::InvalidPlan);
+            }
+            seen[page.input_index] = true;
+            page.edit.validate_parameters()?;
+        }
+        Ok(())
+    }
+}
+
 pub(crate) struct PageProof {
     pub(crate) size: Size,
     pub(crate) rgb_crc: u32,
@@ -128,24 +167,8 @@ pub fn render_pdf<B: AsRef<[u8]>>(
     mut load: impl FnMut(usize) -> Result<B>,
     control: &mut JobControl<'_>,
 ) -> Result<VerifiedPdf> {
+    plan.validate(limits)?;
     let count = plan.pages.len();
-    limits.check(count)?;
-    plan.layout.validate()?;
-    if plan.version != PDF_PLAN_VERSION {
-        return Err(Error::UnsupportedPlanVersion);
-    }
-    let mut seen = [false; crate::MAX_JOB_ITEMS];
-    for page in &plan.pages {
-        if page.input_index >= count
-            || seen[page.input_index]
-            || page.edit.encoding != Encoding::default()
-            || page.edit.target.is_some()
-        {
-            return Err(Error::InvalidPlan);
-        }
-        seen[page.input_index] = true;
-        page.edit.validate_parameters()?;
-    }
     let mut proof = Vec::with_capacity(count);
     let result = build(plan, limits, &mut load, control, &mut proof);
     control.notify(JobPhase::Finished, proof.len(), count);

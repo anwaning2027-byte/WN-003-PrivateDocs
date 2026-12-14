@@ -26,7 +26,7 @@ impl Default for JobLimits {
 }
 
 impl JobLimits {
-    pub(crate) fn check(self, count: usize) -> Result<()> {
+    pub fn check(self, count: usize) -> Result<()> {
         if count == 0
             || self.max_items == 0
             || self.max_working_bytes == 0

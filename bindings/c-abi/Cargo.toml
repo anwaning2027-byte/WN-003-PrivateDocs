@@ -1,0 +1,14 @@
+[package]
+name = "privatedocs-c-abi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "wanning_privatedocs"
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]
+privatedocs-core = { path = "../../core" }

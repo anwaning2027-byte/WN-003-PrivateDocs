@@ -10,6 +10,8 @@ mod pdf;
 mod pdf_readback;
 mod pixels;
 mod plan;
+mod rgba;
+pub use rgba::{Alpha, MAX_ICC_INPUT_BYTES, MAX_RGBA_INPUT_BYTES, RgbaInput};
 mod watermark;
 mod webp;
 
@@ -19,12 +21,12 @@ pub use jobs::{
     MAX_JOB_ITEMS, MAX_PDF_BYTES, MAX_WORKING_BYTES, run_batch,
 };
 pub use pdf::{
-    Orientation, PDF_PLAN_VERSION, Paper, PdfInfo, PdfLayout, PdfPage, PdfPlan, VerifiedPdf,
-    render_pdf,
+    MAX_PDF_PLAN_BYTES, Orientation, PDF_PLAN_VERSION, Paper, PdfInfo, PdfLayout, PdfPage, PdfPlan,
+    VerifiedPdf, render_pdf,
 };
 pub use plan::{
-    Editor, Effect, Encoding, PngEffort, Region, SINGLE_IMAGE_VERSION, SingleImagePlan, SizeTarget,
-    WatermarkDesign, WatermarkPlacement, WatermarkStyle,
+    EditHistory, Editor, Effect, Encoding, PngEffort, Region, SINGLE_IMAGE_VERSION,
+    SingleImagePlan, SizeTarget, WatermarkDesign, WatermarkPlacement, WatermarkStyle,
 };
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
@@ -34,7 +36,7 @@ pub const PLAN_VERSION: u16 = 1;
 pub const MAX_INPUT_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_EDGE: u32 = 4096;
 pub const MAX_PIXELS: u64 = 4 * 1024 * 1024;
-const MAX_PLAN_BYTES: usize = 8 * 1024;
+pub const MAX_PLAN_BYTES: usize = 8 * 1024;
 const MAX_REGIONS: usize = 32;
 type SolidRegions = Vec<(Rect, [u8; 3])>;
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
@@ -180,8 +182,11 @@ impl CancelToken {
     pub fn cancel(&self) {
         self.0.store(true, Ordering::Release);
     }
+    pub fn is_cancelled(&self) -> bool {
+        self.0.load(Ordering::Acquire)
+    }
     fn check(&self) -> Result<()> {
-        if self.0.load(Ordering::Acquire) {
+        if self.is_cancelled() {
             Err(Error::Cancelled)
         } else {
             Ok(())

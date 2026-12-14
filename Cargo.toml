@@ -1,3 +1,3 @@
 [workspace]
-members = ["core"]
+members = ["core", "bindings/c-abi"]
 resolver = "3"

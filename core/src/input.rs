@@ -349,7 +349,7 @@ pub(crate) fn exif_orientation(data: &[u8]) -> Result<u8> {
     Ok(orientation.unwrap_or(1))
 }
 
-fn color(image: &mut RgbaImage, profile: &[u8]) -> Result<()> {
+pub(super) fn color(image: &mut RgbaImage, profile: &[u8]) -> Result<()> {
     if profile.len() > ICC_LIMIT {
         return Err(Error::ResourceLimit);
     }
