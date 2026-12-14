@@ -339,14 +339,15 @@ pub(crate) fn exif_orientation(data: &[u8]) -> Result<u8> {
         let value = u16_at(entry + 8).ok_or(Error::InvalidOrientation)?;
         if u16_at(entry + 2) != Some(3)
             || u32_at(entry + 4) != Some(1)
-            || !(1..=8).contains(&value)
+            || value > 8
             || orientation.is_some()
         {
             return Err(Error::InvalidOrientation);
         }
         orientation = Some(value as u8);
     }
-    Ok(orientation.unwrap_or(1))
+    // Undefined orientation (0) uses the same default as an absent tag.
+    Ok(orientation.unwrap_or(1).max(1))
 }
 
 pub(super) fn color(image: &mut RgbaImage, profile: &[u8]) -> Result<()> {

@@ -244,6 +244,71 @@ fn all_eight_exif_orientations_and_jpeg() {
 }
 
 #[test]
+fn undefined_exif_orientation_matches_an_image_without_exif() {
+    let source = RgbaImage::from_fn(24, 12, |x, y| {
+        Rgba([(x * 9) as u8, (y * 17) as u8, 40, 255])
+    });
+    let plain_png = png(&source);
+    let mut jpeg = Vec::new();
+    let rgb = image::DynamicImage::ImageRgba8(source).into_rgb8();
+    JpegEncoder::new_with_quality(&mut jpeg, 95)
+        .encode(rgb.as_raw(), 24, 12, ExtendedColorType::Rgb8)
+        .unwrap();
+    let tagged_jpeg = |tag: &[u8]| {
+        let mut tagged = vec![0xff, 0xd8, 0xff, 0xe1];
+        tagged.extend(((tag.len() + 8) as u16).to_be_bytes());
+        tagged.extend(b"Exif\0\0");
+        tagged.extend(tag);
+        tagged.extend(&jpeg[2..]);
+        tagged
+    };
+
+    let export = |bytes: &[u8]| {
+        let session = Session::open(bytes).unwrap();
+        session
+            .export(
+                &session.prepare(base_plan()).unwrap(),
+                &CancelToken::default(),
+            )
+            .unwrap()
+    };
+    for (plain, tagged) in [
+        (
+            plain_png.as_slice(),
+            insert_chunk(&plain_png, b"eXIf", &exif(0)),
+        ),
+        (jpeg.as_slice(), tagged_jpeg(&exif(0))),
+    ] {
+        assert_eq!(export(plain).bytes(), export(&tagged).bytes());
+    }
+    assert_eq!(
+        decoded(export(&tagged_jpeg(&exif(6))).bytes()).dimensions(),
+        (12, 24)
+    );
+    assert!(matches!(
+        Session::open(&tagged_jpeg(&exif(9))),
+        Err(Error::InvalidOrientation)
+    ));
+    assert!(matches!(
+        Session::open(&tagged_jpeg(&exif(0)[..18])),
+        Err(Error::InvalidOrientation)
+    ));
+    let mut wrong_type = exif(0);
+    wrong_type[12] = 4;
+    assert!(matches!(
+        Session::open(&tagged_jpeg(&wrong_type)),
+        Err(Error::InvalidOrientation)
+    ));
+    let mut duplicate_tag = exif(0);
+    duplicate_tag[8] = 2;
+    duplicate_tag.splice(22..22, exif(0)[10..22].iter().copied());
+    assert!(matches!(
+        Session::open(&tagged_jpeg(&duplicate_tag)),
+        Err(Error::InvalidOrientation)
+    ));
+}
+
+#[test]
 fn display_p3_matches_independent_lcms_reference() {
     let session = Session::open(P3).unwrap();
     let output = session
