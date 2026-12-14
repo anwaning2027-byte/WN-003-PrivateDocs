@@ -7,3 +7,5 @@
 Windows exFAT 工作环境可能拒绝还原 Cargo 归档的早期时间戳。当前环境使用按 Cargo.lock 校验并解包的本地目录源，再运行 Cargo 的 `--locked --offline`。目录源配置是本机文件，未纳入仓库。正常文件系统可直接运行锁定构建。
 
 K3 证据另用 K3_EVIDENCE_DIR 选择目录，并运行 scripts/check-k3-evidence.py 验证三个格式。资源观测分别运行 closed_loop 的 resource_sample 和 k3_single_image 的 k3_resource_sample，使用 --ignored --exact --nocapture；这两项单列，不把跳过记成通过。
+
+K4 合成输出用 K4_EVIDENCE_DIR 选择目录。运行 release 测试后，用已提供 pypdf 和 Pillow 的 Python 运行 `scripts/check-k4-evidence.py <验收目录>`。用独立进程执行 k4_jobs 的 k4_resource_probe，参数为 `--ignored --exact --nocapture`，环境变量 K4_PROBE_PAGES 指定页数。资源观测应记录页数、输出字节、耗时和系统报告的峰值工作集。

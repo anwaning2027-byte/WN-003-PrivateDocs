@@ -9,19 +9,30 @@ use image::{
 use std::io::{self, Cursor, Write};
 
 const MAX_OUTPUT_BYTES: usize = 24 * 1024 * 1024;
-const SRGB: &[u8] = include_bytes!("../assets/sRGB-v2-micro.icc");
+pub(super) const SRGB: &[u8] = include_bytes!("../assets/sRGB-v2-micro.icc");
 
-struct Limited<'a> {
-    data: Vec<u8>,
+pub(super) struct Limited<'a> {
+    pub(super) data: Vec<u8>,
+    pub(super) overflow: bool,
+    limit: usize,
     cancel: &'a CancelToken,
-    overflow: bool,
+}
+impl<'a> Limited<'a> {
+    pub(super) fn new(limit: usize, cancel: &'a CancelToken) -> Self {
+        Self {
+            data: Vec::new(),
+            overflow: false,
+            limit,
+            cancel,
+        }
+    }
 }
 impl Write for Limited<'_> {
     fn write(&mut self, data: &[u8]) -> io::Result<usize> {
         if self.cancel.check().is_err() {
             return Err(io::Error::other("cancelled"));
         }
-        if self.data.len().saturating_add(data.len()) > MAX_OUTPUT_BYTES {
+        if self.data.len().saturating_add(data.len()) > self.limit {
             self.overflow = true;
             return Err(io::Error::other("output limit"));
         }
@@ -87,11 +98,7 @@ pub(super) fn encode(
     cancel: &CancelToken,
 ) -> Result<Vec<u8>> {
     cancel.check()?;
-    let mut sink = Limited {
-        data: Vec::new(),
-        cancel,
-        overflow: false,
-    };
+    let mut sink = Limited::new(MAX_OUTPUT_BYTES, cancel);
     let encoded = match encoding {
         Encoding::Png { effort } => {
             png_encode(image, effort, &mut sink).map_err(|_| Error::OutputEncoding)

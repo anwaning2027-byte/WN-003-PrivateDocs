@@ -428,6 +428,13 @@ fn color(image: &mut RgbaImage, profile: &[u8]) -> Result<()> {
 }
 
 pub(super) fn normalize(bytes: &[u8]) -> Result<RgbaImage> {
+    normalize_admitted(bytes, |_| Ok(()))
+}
+
+pub(super) fn normalize_admitted(
+    bytes: &[u8],
+    admit: impl FnOnce(Size) -> Result<()>,
+) -> Result<RgbaImage> {
     if bytes.len() > MAX_INPUT_BYTES {
         return Err(Error::ResourceLimit);
     }
@@ -458,6 +465,16 @@ pub(super) fn normalize(bytes: &[u8]) -> Result<RgbaImage> {
     } else {
         return Err(Error::UnsupportedFormat);
     };
+    let orientation = Orientation::from_exif(exif).ok_or(Error::InvalidOrientation)?;
+    let oriented = if (5..=8).contains(&exif) {
+        Size {
+            width: size.height,
+            height: size.width,
+        }
+    } else {
+        size
+    };
+    admit(oriented)?;
     let mut reader = ImageReader::with_format(Cursor::new(bytes), format);
     let mut limits = Limits::default();
     limits.max_image_width = Some(MAX_EDGE);
@@ -469,7 +486,7 @@ pub(super) fn normalize(bytes: &[u8]) -> Result<RgbaImage> {
         return Err(Error::InvalidImage);
     }
     let mut source = DynamicImage::from_decoder(decoder).map_err(decode_error)?;
-    source.apply_orientation(Orientation::from_exif(exif).ok_or(Error::InvalidOrientation)?);
+    source.apply_orientation(orientation);
     let mut image = source.into_rgba8();
     if let Some(profile) = profile {
         color(&mut image, &profile)?;

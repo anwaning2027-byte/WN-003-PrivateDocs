@@ -230,20 +230,32 @@ impl SingleImagePlan {
     }
 
     pub(crate) fn validate(&self, source: Size) -> Result<Size> {
+        self.validate_parameters()?;
+        if self.regions.iter().any(|region| !region.rect.fits(source)) {
+            return Err(Error::InvalidPlan);
+        }
+        Ok(self.output_size.unwrap_or(source))
+    }
+
+    pub(crate) fn validate_parameters(&self) -> Result<()> {
         if self.version != SINGLE_IMAGE_VERSION {
             return Err(Error::UnsupportedPlanVersion);
         }
-        let size = self.output_size.unwrap_or(source);
-        if size.width == 0 || size.height == 0 {
-            return Err(Error::InvalidPlan);
+        if let Some(size) = self.output_size {
+            if size.width == 0 || size.height == 0 {
+                return Err(Error::InvalidPlan);
+            }
+            size.bounded()?;
         }
-        size.bounded()?;
         if self.regions.len() > MAX_REGIONS {
             return Err(Error::ResourceLimit);
         }
         let mut area = 0;
         for region in &self.regions {
-            if !region.rect.fits(source) {
+            if !region.rect.fits(Size {
+                width: crate::MAX_EDGE,
+                height: crate::MAX_EDGE,
+            }) {
                 return Err(Error::InvalidPlan);
             }
             match region.effect {
@@ -273,7 +285,7 @@ impl SingleImagePlan {
         if let Some(mark) = &self.watermark {
             crate::watermark::validate(mark)?;
         }
-        Ok(size)
+        Ok(())
     }
 }
 impl From<ProcessingPlan> for SingleImagePlan {

@@ -1,16 +1,27 @@
 #![forbid(unsafe_code)]
 
-//! Offline single-image core. Inputs and outputs are bytes; platform storage is outside the core.
+//! Offline image and document processing core. Inputs and outputs are bytes; platform storage is outside the core.
 
 mod effects;
 mod input;
+mod jobs;
 mod output;
+mod pdf;
+mod pdf_readback;
 mod pixels;
 mod plan;
 mod watermark;
 mod webp;
 
 use image::RgbaImage;
+pub use jobs::{
+    BatchReport, BatchState, ItemOutcome, JobControl, JobLimits, JobPhase, JobProgress,
+    MAX_JOB_ITEMS, MAX_PDF_BYTES, MAX_WORKING_BYTES, run_batch,
+};
+pub use pdf::{
+    Orientation, PDF_PLAN_VERSION, Paper, PdfInfo, PdfLayout, PdfPage, PdfPlan, VerifiedPdf,
+    render_pdf,
+};
 pub use plan::{
     Editor, Effect, Encoding, PngEffort, Region, SINGLE_IMAGE_VERSION, SingleImagePlan, SizeTarget,
     WatermarkDesign, WatermarkPlacement, WatermarkStyle,
@@ -48,6 +59,10 @@ pub enum Error {
     OutputValidation,
     TargetAtRequestedSize,
     TargetNotReached,
+    InputUnavailable,
+    PublishFailed,
+    WorkingMemoryLimit,
+    OutputLimit,
     Internal,
 }
 
