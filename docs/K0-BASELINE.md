@@ -1,6 +1,6 @@
 # 晚宁共创计划 #003 · K0 架构基线
 
-依据所有者的 K0 批准与 K1 启动决议，冻结先前 K0 候选方案及以下覆盖项。包名 `online.anwaning.privatedocs`，固定反馈入口 https://anwaning.online/projects/privatedocs，隐私声明 https://anwaning.online/legal/apps/privatedocs。内核许可证 Apache-2.0，客户端暂不公开。客户端发行顺序、最低系统版本及最终中文名称待定。未经批准不创建远端、不推送、不修改网站。
+依据所有者的 K0 批准与 K1 启动决议，冻结先前 K0 候选方案及以下覆盖项。包名 `online.anwaning.privatedocs`，固定反馈入口 https://anwaning.online/projects/privatedocs，隐私声明 https://anwaning.online/legal/apps/privatedocs。K0 时的内核许可证为 Apache-2.0，客户端暂不公开。当前许可见[仓库说明](../README.md)。客户端发行顺序、最低系统版本及最终中文名称待定。未经批准不创建远端、不推送、不修改网站。
 
 ## 产品与架构
 

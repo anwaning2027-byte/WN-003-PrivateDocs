@@ -10,4 +10,4 @@
 
 客户端接入见 [C ABI 1.0 契约](docs/API.md)和[头文件](bindings/c-abi/include/wanning_privatedocs.h)。实际验证状态见 [K5-A 验收报告](docs/K5A-RESULTS.md)。
 
-当前内核源码依据 Apache-2.0。随附字体适用单独的 OFL 1.1，ICC 测试资源适用 CC0 1.0。保留第三方声明。三端原生集成及真机验收后置。
+当前仓库的第一方内核和 C ABI 源码采用 [MIT 许可证](LICENSE)。更早提交保留各自的 Apache-2.0 许可记录。随附字体适用 OFL 1.1，ICC 资源适用 CC0 1.0，第三方依赖按各自许可分发。三端原生集成及真机验收状态见验收报告。

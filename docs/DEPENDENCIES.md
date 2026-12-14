@@ -55,4 +55,4 @@
 | zune-core | 0.5.4 | MIT OR Apache-2.0 OR Zlib | 无返回条目 |
 | zune-jpeg | 0.5.15 | MIT OR Apache-2.0 OR Zlib | 无返回条目 |
 
-字体资源为改名的 Noto Sans SC 试验子集，适用 OFL 1.1。固定 sRGB ICC 和色彩测试资源适用 CC0 1.0，完整许可随仓库。HarfRust 的 Unicode 数据声明保留在其锁定的上游包中，正式发布时按最终依赖收集随带声明。Python 的 Pillow 和 pypdf 仅用于本机独立读回。K4 将已有的 flate2 设为直接依赖，并增加 pdf-writer 及其传递依赖 ryu。
+项目第一方源码采用根目录的 MIT 许可证。以下随附资源及第三方依赖适用各自的许可证。字体资源为改名的 Noto Sans SC 试验子集，适用 OFL 1.1。固定 sRGB ICC 和色彩测试资源适用 CC0 1.0，完整许可随仓库。HarfRust 的 Unicode 数据声明保留在其锁定的上游包中，正式发布时按最终依赖收集随带声明。Python 的 Pillow 和 pypdf 仅用于本机独立读回。K4 将已有的 flate2 设为直接依赖，并增加 pdf-writer 及其传递依赖 ryu。
