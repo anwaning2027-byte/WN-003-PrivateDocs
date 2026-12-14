@@ -6,3 +6,6 @@
 - oriented.jpg 沿用 K1 的合成渐进式 JPEG，含 EXIF 方向和模拟设备字段。
 
 这些向量无个人资料。字体资源来源和许可见 core/assets/OFL-NotoSansSC.txt，固定试验版本与 K1 一致。
+
+- lossy.webp 沿用 K1 通过 Pillow 生成的纯合成 VP8 样本，用于验证有损 WebP 读入。
+- k3-plan.json 是带日期、角度、色块、马赛克和目标大小的版本 2 计划，使用同一 k2-source.png 合成输入。

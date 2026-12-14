@@ -6,7 +6,7 @@ use moxcms::{ColorProfile, Layout, TransformOptions};
 use std::io::Cursor;
 
 pub(super) const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
-const ICC_LIMIT: usize = 64 * 1024;
+pub(crate) const ICC_LIMIT: usize = 64 * 1024;
 const STANDARD_CHRM: [u32; 8] = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
 
 pub(super) fn chunks(data: &[u8]) -> Result<impl Iterator<Item = Result<([u8; 4], &[u8])>>> {
@@ -156,13 +156,13 @@ fn inflate_profile(chunk: &[u8]) -> Result<Vec<u8>> {
         _ => Error::InvalidColorProfile,
     })
 }
-struct JpegHeader {
-    size: Size,
+pub(crate) struct JpegHeader {
+    pub(crate) size: Size,
     orientation: u8,
-    icc: Option<Vec<u8>>,
+    pub(crate) icc: Option<Vec<u8>>,
 }
 
-fn jpeg_header(data: &[u8]) -> Result<JpegHeader> {
+pub(crate) fn jpeg_header(data: &[u8], strict_output: bool) -> Result<JpegHeader> {
     let mut at = 2;
     let mut image = None;
     let mut orientation = None;
@@ -197,6 +197,15 @@ fn jpeg_header(data: &[u8]) -> Result<JpegHeader> {
         }
         let part = data.get(at + 2..at + count).ok_or(Error::InvalidImage)?;
         at += count;
+        if strict_output {
+            match marker {
+                0xe0 if part.len() == 14 && part.starts_with(b"JFIF\0") && part[12..] == [0, 0] => {
+                }
+                0xe2 if part.starts_with(b"ICC_PROFILE\0") => {}
+                0xe0..=0xef | 0xfe => return Err(Error::InvalidImage),
+                _ => {}
+            }
+        }
         match marker {
             0xc0..=0xc3 | 0xc5..=0xc7 | 0xc9..=0xcb | 0xcd..=0xcf => {
                 if !matches!(marker, 0xc0..=0xc2) {
@@ -284,7 +293,7 @@ fn jpeg_header(data: &[u8]) -> Result<JpegHeader> {
     })
 }
 
-fn exif_orientation(data: &[u8]) -> Result<u8> {
+pub(crate) fn exif_orientation(data: &[u8]) -> Result<u8> {
     let little = match data.get(..2) {
         Some(b"II") => true,
         Some(b"MM") => false,
@@ -431,12 +440,20 @@ pub(super) fn normalize(bytes: &[u8]) -> Result<RgbaImage> {
             parsed.icc,
         )
     } else if bytes.starts_with(&[0xff, 0xd8]) {
-        let parsed = jpeg_header(bytes)?;
+        let parsed = jpeg_header(bytes, false)?;
         (
             ImageFormat::Jpeg,
             parsed.size,
             parsed.orientation,
             parsed.icc,
+        )
+    } else if crate::webp::is_webp(bytes) {
+        let parsed = crate::webp::header(bytes, false)?;
+        (
+            ImageFormat::WebP,
+            parsed.size.ok_or(Error::InvalidImage)?,
+            parsed.orientation,
+            parsed.icc.map(<[u8]>::to_vec),
         )
     } else {
         return Err(Error::UnsupportedFormat);

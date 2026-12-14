@@ -1,4 +1,4 @@
-use crate::{CancelToken, Rect, Result, Size};
+use crate::{CancelToken, Result, Size};
 use image::{Rgba, RgbaImage};
 use std::sync::LazyLock;
 
@@ -23,7 +23,7 @@ fn encode(c: f32) -> u8 {
     (s * 255.0).round() as u8
 }
 
-fn premul(pixel: [u8; 4]) -> [f32; 4] {
+pub(super) fn premul(pixel: [u8; 4]) -> [f32; 4] {
     let alpha = f32::from(pixel[3]) / 255.0;
     [
         LINEAR[pixel[0] as usize] * alpha,
@@ -33,7 +33,7 @@ fn premul(pixel: [u8; 4]) -> [f32; 4] {
     ]
 }
 
-fn straight(pixel: [f32; 4]) -> [u8; 4] {
+pub(super) fn straight(pixel: [f32; 4]) -> [u8; 4] {
     let alpha = pixel[3].clamp(0.0, 1.0);
     let quantized = (alpha * 255.0).round() as u8;
     if quantized == 0 {
@@ -53,16 +53,6 @@ pub(super) fn clear_hidden(image: &mut RgbaImage) {
             *p = Rgba([0; 4]);
         }
     }
-}
-
-pub(super) fn cover(image: &mut RgbaImage, rect: Rect, cancel: &CancelToken) -> Result<()> {
-    for y in rect.top..rect.bottom {
-        cancel.check()?;
-        for x in rect.left..rect.right {
-            image.put_pixel(x, y, Rgba([0, 0, 0, 255]));
-        }
-    }
-    Ok(())
 }
 
 fn sample_axis(at: u32, output: u32, source: u32) -> (u32, u32, f32) {

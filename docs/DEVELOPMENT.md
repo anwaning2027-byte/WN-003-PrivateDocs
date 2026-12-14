@@ -5,3 +5,5 @@
 若需要保存合成验收产物，先创建本地输出目录，将 `K2_EVIDENCE_DIR` 设置为该目录，再运行集成测试。独立验证可使用安装了 Pillow 的 Python 运行 `scripts/check-evidence.py <验收目录>`。它读回实际输出及项目中的合成输入。 `scripts/make-fixture.py` 可生成合成 PNG。无需运行该脚本即可使用已提交的向量。
 
 Windows exFAT 工作环境可能拒绝还原 Cargo 归档的早期时间戳。当前环境使用按 Cargo.lock 校验并解包的本地目录源，再运行 Cargo 的 `--locked --offline`。目录源配置是本机文件，未纳入仓库。正常文件系统可直接运行锁定构建。
+
+K3 证据另用 K3_EVIDENCE_DIR 选择目录，并运行 scripts/check-k3-evidence.py 验证三个格式。资源观测分别运行 closed_loop 的 resource_sample 和 k3_single_image 的 k3_resource_sample，使用 --ignored --exact --nocapture；这两项单列，不把跳过记成通过。

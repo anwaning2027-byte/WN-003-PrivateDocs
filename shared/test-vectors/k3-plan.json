@@ -1,0 +1,66 @@
+{
+  "version": 2,
+  "output_size": {
+    "width": 192,
+    "height": 256
+  },
+  "regions": [
+    {
+      "rect": {
+        "left": 61,
+        "top": 103,
+        "right": 180,
+        "bottom": 152
+      },
+      "effect": {
+        "kind": "solid",
+        "color": [
+          26,
+          48,
+          79
+        ]
+      }
+    },
+    {
+      "rect": {
+        "left": 70,
+        "top": 186,
+        "right": 181,
+        "bottom": 243
+      },
+      "effect": {
+        "kind": "mosaic",
+        "block_px": 8
+      }
+    }
+  ],
+  "watermark": {
+    "text": "仅供使用",
+    "purpose": "材料",
+    "date": "2026-12-14",
+    "size_px": 12,
+    "color": [
+      28,
+      40,
+      65
+    ],
+    "opacity": 161,
+    "style": "regular",
+    "placement": "tile",
+    "angle_degrees": -12,
+    "gap_px": 23
+  },
+  "encoding": {
+    "format": "jpeg",
+    "quality": 82,
+    "matte": [
+      255,
+      255,
+      255
+    ]
+  },
+  "target": {
+    "max_kb": 45,
+    "allow_resize": false
+  }
+}

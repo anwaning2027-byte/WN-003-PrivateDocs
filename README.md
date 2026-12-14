@@ -1,9 +1,9 @@
 # WN-003-隐私文档
 
-晚宁共创计划 #003，离线图片隐私与交付工具的共享 Rust 内核。此仓库是 K2 单图片闭环。 [晚宁项目页](https://anwaning.online/projects/privatedocs)
+晚宁共创计划 #003，离线图片隐私与交付工具的共享 Rust 内核。此仓库包含 K3 单图片内核。 [晚宁项目页](https://anwaning.online/projects/privatedocs)
 
-传入 JPG 或 PNG 字节后，通过 `Session::open` 建立只读快照。用 `ProcessingPlan::from_json` 读取版本 1 的处理计划，再调用 `Session::prepare`、`preview` 或 `export`。导出得到已经读回验证的 PNG 字节和结果信息，保存位置与分享由调用方负责。
+传入静态 JPG、PNG 或 WebP 字节后，通过 `Session::open` 建立只读快照。用 `ProcessingPlan::from_json` 读取版本 1 的处理计划，再调用 `Session::prepare`、`preview` 或 `export`。导出得到已经读回验证的图片副本字节和结果信息，保存位置与分享由调用方负责。
 
-示例计划见 `shared/test-vectors/k2-plan.json`，端到端调用见 `core/tests/closed_loop.rs`。本阶段的包与格式、隐私边界和验证命令见 `docs/PRODUCT.md`、`docs/PRIVACY.md` 和 `docs/DEVELOPMENT.md`。
+新版计划示例见 `shared/test-vectors/k3-plan.json` 与 [K3 单图契约](docs/K3-SINGLE-IMAGE.md)，端到端调用见 `core/tests/closed_loop.rs`。本阶段的包与格式、隐私边界和验证命令见 `docs/PRODUCT.md`、`docs/PRIVACY.md` 和 `docs/DEVELOPMENT.md`。
 
 当前内核源码依据 Apache-2.0。随附字体适用单独的 OFL 1.1，ICC 测试资源适用 CC0 1.0。保留第三方声明。三端原生集成及真机验收后置。

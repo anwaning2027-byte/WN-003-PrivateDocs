@@ -1,4 +1,4 @@
-# K2 依赖与资源许可
+# K3 依赖与资源许可
 
 列出实际锁定的 Rust 包，含目标条件、编译期与可选包。公告为本次 OSV 精确版本查询结果。
 
@@ -19,6 +19,7 @@
 | font-types | 0.12.7 | MIT OR Apache-2.0 | 无返回条目 |
 | harfrust | 0.16.2 | MIT | 无返回条目 |
 | image | 0.25.10 | MIT OR Apache-2.0 | 无返回条目 |
+| image-webp | 0.2.5 | MIT OR Apache-2.0 | 无返回条目 |
 | itoa | 1.0.19 | MIT OR Apache-2.0 | 无返回条目 |
 | memchr | 2.8.4 | Unlicense OR MIT | 无返回条目 |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | 无返回条目 |
@@ -29,6 +30,7 @@
 | png | 0.18.1 | MIT OR Apache-2.0 | 无返回条目 |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | 无返回条目 |
 | pxfm | 0.1.30 | BSD-3-Clause OR Apache-2.0 | 无返回条目 |
+| quick-error | 2.0.1 | MIT/Apache-2.0 | 无返回条目 |
 | quote | 1.0.47 | MIT OR Apache-2.0 | 无返回条目 |
 | read-fonts | 0.47.0 | MIT OR Apache-2.0 | 无返回条目 |
 | serde | 1.0.230 | MIT OR Apache-2.0 | 无返回条目 |
@@ -51,4 +53,4 @@
 | zune-core | 0.5.4 | MIT OR Apache-2.0 OR Zlib | 无返回条目 |
 | zune-jpeg | 0.5.15 | MIT OR Apache-2.0 OR Zlib | 无返回条目 |
 
-字体资源为改名的 Noto Sans SC 试验子集，适用 OFL 1.1。ICC 资源适用 CC0 1.0，完整许可随仓库。HarfRust 的 Unicode 数据声明保留在其锁定的上游包中，正式发布时按最终依赖收集随带声明。Python/Pillow 仅为本机独立测试工具。
+字体资源为改名的 Noto Sans SC 试验子集，适用 OFL 1.1。固定 sRGB ICC 和色彩测试资源适用 CC0 1.0，完整许可随仓库。HarfRust 的 Unicode 数据声明保留在其锁定的上游包中，正式发布时按最终依赖收集随带声明。Python/Pillow 仅为本机独立测试工具。
