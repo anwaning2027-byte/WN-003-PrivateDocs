@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.icc binary
+*.ttf binary
+*.rgb binary
+core/assets/OFL-NotoSansSC.txt whitespace=-blank-at-eol

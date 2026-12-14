@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Privatedocs K2 Verified Image Info",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "size",
+    "format",
+    "bytes"
+  ],
+  "properties": {
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      }
+    },
+    "format": {
+      "const": "png"
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 25165824
+    }
+  }
+}

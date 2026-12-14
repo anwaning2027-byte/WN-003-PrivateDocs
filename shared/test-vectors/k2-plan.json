@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "output_size": {"width": 192, "height": 256},
+  "redactions": [{"left": 61, "top": 103, "right": 180, "bottom": 152}],
+  "watermark": {"text": "仅供办理使用 2026", "size_px": 14, "color": [28, 40, 65], "opacity": 211}
+}

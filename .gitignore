@@ -1,0 +1,8 @@
+/target/
+/.local/
+/.env*
+*.pdb
+*.ilk
+*.key
+*.keystore
+__pycache__/
